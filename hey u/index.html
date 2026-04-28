@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For You ❤️</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at top, #1a1a2e, #0f0f1a);
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    .hidden { display: none; }
+
+    /* password screen */
+    .lock-screen {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      background: #0f0f1a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      z-index: 10;
+    }
+
+    input {
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      margin-top: 10px;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      border-radius: 20px;
+      border: none;
+      background: #ff4d6d;
+      color: white;
+      cursor: pointer;
+    }
+
+    /* hearts */
+    .hearts {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .hearts span {
+      position: absolute;
+      color: rgba(255, 105, 180, 0.6);
+      animation: float 10s linear infinite;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(100vh); opacity: 0; }
+      50% { opacity: 1; }
+      100% { transform: translateY(-10vh); opacity: 0; }
+    }
+
+    .container { position: relative; z-index: 2; padding: 20px; }
+
+    .card {
+      backdrop-filter: blur(15px);
+      background: rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 20px;
+      max-width: 600px;
+      margin: auto;
+      text-align: center;
+    }
+
+    .gallery {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      margin-top: 20px;
+      justify-content: center; /* center images */
+    }
+    .gallery img {
+      height: 160px;
+      border-radius: 10px;
+      display: block;
+      margin: auto; /* extra centering */
+    }
+    .gallery img { height: 160px; border-radius: 10px; }
+
+    .timeline {
+      margin-top: 30px;
+      text-align: left;
+    }
+
+    .event {
+      background: rgba(255,255,255,0.05);
+      padding: 10px;
+      border-radius: 10px;
+      margin: 10px 0;
+    }
+
+    .popup, .overlay { position: fixed; }
+    .popup {
+      top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0);
+      background: #111; padding: 20px; border-radius: 15px; z-index: 5;
+      transition: 0.3s;
+    }
+    .popup.active { transform: translate(-50%, -50%) scale(1); }
+    .overlay {
+      width: 100%; height: 100%; background: rgba(0,0,0,0.7);
+      display: none; z-index: 4;
+    }
+    .overlay.active { display: block; }
+
+  </style>
+</head>
+<body>
+
+<!-- Password Screen -->
+<div class="lock-screen" id="lock">
+  <h2>Enter Password 💖</h2>
+  <input type="password" id="password" placeholder="Enter special word">
+  <button onclick="checkPassword()">Unlock</button>
+</div>
+
+<div id="main" class="hidden">
+  <div class="hearts" id="hearts"></div>
+
+  <div class="container">
+    <div class="card">
+      <h1>Hey Rashi ❤️</h1>
+      <p id="typed"></p>
+
+      <button onclick="openPopup()">Click if you miss me 💌</button>
+
+      <div class="gallery">
+        <img src="img1.jpg">
+        <img src="img2.jpg">
+      </div>
+
+      <h3>When We Met 💑</h3>
+      <div class="timeline">
+        <div class="event">✨ The day we first talked... everything changed</div>
+        <div class="event">❤️ Our first meet — best moment ever</div>
+        <div class="event">🤍 Every hug since then feels like home</div>
+      </div>
+
+      <h3>A Message For You 💌</h3>
+      <p style="margin-top:15px; line-height:1.6; font-size:1rem;">
+        I don’t even know where to start… but I just know one thing — I miss you a lot 🥺❤️<br><br>
+
+        Every little moment we spent together keeps playing in my mind like my favorite song 🎶💭<br>
+        The way you smile, the way you look at me, the way everything feels so perfect when I’m with you… it all means so much to me 💖<br><br>
+
+        Honestly, even the simplest moments with you felt special ✨ like time just stopped and it was just you and me in our own little world 🌍🤍<br><br>
+
+        I miss holding you close 🤗
+        I miss talking to you endlessly 🥹
+        I miss those small cute things that only we understand 💞<br><br>
+
+        Sometimes I just sit and think about us… and I realize that every second I spent with you wasn’t just time — it was love ❤️⏳<br><br>
+
+        I don’t say this every time… but you really mean a lot to me 🫶
+        And right now, I just wish you were here with me 💔🥺<br><br>
+
+        Bas itna sa kehna hai…
+        I miss you more than you can imagine 💖✨
+      </p>
+
+      
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<div class="popup" id="popup">
+  <h2>I miss you more ❤️</h2>
+  <button onclick="closePopup()">Close</button>
+</div>
+
+<script>
+  // PASSWORD (change this)
+  const correctPassword = "rashi123";
+
+  function checkPassword() {
+    const input = document.getElementById("password").value;
+    if (input === correctPassword) {
+      document.getElementById("lock").style.display = "none";
+      document.getElementById("main").classList.remove("hidden");
+      startSite();
+    } else {
+      alert("Wrong password 😢");
+    }
+  }
+
+  function startSite() {
+    // play song automatically
+    const audio = new Audio("music.mp3");
+    audio.loop = true;
+    audio.play().catch(() => {
+      console.log("Autoplay blocked, user interaction needed");
+    });
+    // typing effect
+    const text = "I miss you more than words can say... 🥺❤️";
+    let i = 0;
+    function type() {
+      if (i < text.length) {
+        document.getElementById("typed").innerHTML += text.charAt(i);
+        i++;
+        setTimeout(type, 40);
+      }
+    }
+    type();
+
+    // hearts
+    setInterval(() => {
+      const heart = document.createElement("span");
+      heart.innerHTML = "❤️";
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.fontSize = Math.random() * 20 + "px";
+      document.getElementById("hearts").appendChild(heart);
+      setTimeout(() => heart.remove(), 10000);
+    }, 300);
+  }
+
+  function openPopup() {
+    document.getElementById("popup").classList.add("active");
+    document.getElementById("overlay").classList.add("active");
+  }
+
+  function closePopup() {
+    document.getElementById("popup").classList.remove("active");
+    document.getElementById("overlay").classList.remove("active");
+  }
+</script>
+
+</body>
+</html>
